@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; background: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #banner {
+      display: none; width: 100%; max-width: 960px; padding: 10px 16px;
+      border-radius: 8px; background: #141418; color: #f5f2eb;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      align-items: center; justify-content: center; flex-wrap: wrap;
+      gap: 8px 14px; text-align: center; font-size: 14px;
+    }
+    .status-line { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; }
+    .dot {
+      width: 9px; height: 9px; border-radius: 50%; background: #ff3b30;
+      flex-shrink: 0; box-shadow: 0 0 8px rgba(255, 59, 48, 0.8);
+    }
+    #track { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 75vw; }
+    a.cta {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      background: #f4b942; color: #141418; font-weight: 700; font-size: 13px;
+      text-decoration: none; white-space: nowrap;
+    }
+    @media (max-width: 600px) {
+      #banner { padding: 8px 12px; font-size: 13px; gap: 6px 10px; }
+      #track { max-width: 65vw; }
+      a.cta { font-size: 12px; padding: 4px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="banner" role="status" aria-live="polite">
+    <span class="status-line">
+      <span class="dot"></span>
+      <strong>ON AIR:</strong>
+      <span id="track">Jazz Pulse</span>
+    </span>
+    <a class="cta" href="https://www.mixcloud.com/live/jazzpulse/" target="_blank" rel="noopener">Listen Live →</a>
+  </div>
+  <script>
+    const STATUS_URL = "https://gist.githubusercontent.com/jpl1000/8afd52b2c8a520cb246e6aeda2080e4a/raw/2a26193696af3fc9e37ad766c2c0fa89c7191d5a/jazzpulse-status.json";
+    const banner = document.getElementById("banner");
+    const trackEl = document.getElementById("track");
+    async function refreshStatus() {
+      try {
+        const res = await fetch(STATUS_URL + "?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const fresh = data.updated_at && (Math.floor(Date.now() / 1000) - data.updated_at) <= 180;
+        if (data.live && fresh) {
+          trackEl.textContent = data.now_playing || "Jazz Pulse Live";
+          banner.style.display = "flex";
+        } else {
+          banner.style.display = "none";
+        }
+      } catch (_) {}
+    }
+    refreshStatus();
+    setInterval(refreshStatus, 25000);
+  </script>
+</body>
+</html>
